@@ -161,7 +161,7 @@ export default function FixedFocalGamesList({
     readFixedFocalGamesTopPx(listRef.current, containerRef.current),
   );
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [isRestored, setIsRestored] = useState(false);
+  const [isRestored, setIsRestored] = useState(true);
   const { activeSkinId, activeSkinWeb } = useSkin();
 
   const { gap: GAP } = spacing;
@@ -245,7 +245,7 @@ export default function FixedFocalGamesList({
   }, [containerRef, dimensions.width, dimensions.height, activeSkinId]);
 
   useLayoutEffect(() => {
-    setIsRestored(false);
+    // Do not toggle restored→false (opacity 0); pick selection while staying visible.
     if (games.length === 0) {
       setSelectedIndex(0);
       setIsRestored(true);
