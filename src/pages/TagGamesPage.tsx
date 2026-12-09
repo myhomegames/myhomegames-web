@@ -502,7 +502,10 @@ export default function TagGamesPage({
       hook={hook}
       viewMode={viewMode}
       coverSize={coverSize}
-      isLoading={isLoading || catalogLoading || catalogTagLoading}
+      isLoading={
+        isLoading ||
+        (showNewGames && (catalogLoading || catalogTagLoading))
+      }
       isReady={hook.isReady}
       allCollections={allCollections}
       onGameClick={onGameClick}

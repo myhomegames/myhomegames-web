@@ -190,7 +190,9 @@ export default function VirtualizedGamesList({
   const location = useLocation();
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [alphabetNavPresent, setAlphabetNavPresent] = useState(false);
-  const [isScrollRestored, setIsScrollRestored] = useState(false);
+  // Stay visible while restoring scroll — hiding via opacity caused a blank flash
+  // on large platform pages (>100 games) that had a saved scroll offset.
+  const [isScrollRestored, setIsScrollRestored] = useState(true);
   const [spacing, setSpacing] = useState(() => readGridSpacing());
   const { gap: GAP, minLeftGutter: MIN_LEFT_GUTTER, minRightGutter: MIN_RIGHT_GUTTER } = spacing;
   const [topInset, setTopInset] = useState(() => readGridTopInsetPx(containerRef.current));
@@ -390,7 +392,7 @@ export default function VirtualizedGamesList({
       : null;
 
     if (!savedPosition || (savedPosition.scrollTop === 0 && savedPosition.scrollLeft === 0)) {
-      setIsScrollRestored(true); // No position to restore, show content immediately
+      setIsScrollRestored(true);
       return;
     }
 
@@ -400,7 +402,7 @@ export default function VirtualizedGamesList({
     }
 
     isRestoringRef.current = true;
-    setIsScrollRestored(false); // Hide content until scroll is restored
+    // Keep the grid visible; only suppress scroll-position persistence while jumping.
 
     // Wait for grid to be ready
     const restoreScroll = (attempt = 0) => {
@@ -410,6 +412,7 @@ export default function VirtualizedGamesList({
           setTimeout(() => restoreScroll(attempt + 1), 50);
         } else {
           isRestoringRef.current = false;
+          setIsScrollRestored(true);
         }
         return;
       }
@@ -423,7 +426,7 @@ export default function VirtualizedGamesList({
           setTimeout(() => restoreScroll(attempt + 1), 50);
         } else {
           isRestoringRef.current = false;
-          setIsScrollRestored(true); // Show content even if element not found
+          setIsScrollRestored(true);
         }
         return;
       }
@@ -447,7 +450,6 @@ export default function VirtualizedGamesList({
             }
           }
           
-          // Reset restoring flag and show content after scroll is restored
           setTimeout(() => {
             isRestoringRef.current = false;
             setIsScrollRestored(true);
@@ -463,10 +465,10 @@ export default function VirtualizedGamesList({
       }
     };
 
-    // Start restoration after a delay to ensure grid is mounted
+    // Short delay so react-window has mounted its scroll host
     const timer = setTimeout(() => {
       restoreScroll();
-    }, 300);
+    }, 50);
 
     return () => {
       clearTimeout(timer);
