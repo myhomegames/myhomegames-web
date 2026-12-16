@@ -213,7 +213,19 @@
       .subtitle {
         font-size: 1.5rem;
         opacity: 0.9;
+        margin-bottom: 1.25rem;
+      }
+
+      .sponsor-button {
+        display: flex;
+        justify-content: center;
         margin-bottom: 2rem;
+      }
+
+      .sponsor-button iframe {
+        display: block;
+        border: 0;
+        border-radius: 6px;
       }
 
       .cta-button {
@@ -597,7 +609,7 @@
       }
     </style>
 
-    <script src="home-i18n.js?v=20261212a"></script>
+    <script src="home-i18n.js?v=20261216a"></script>
     <script>
       setTimeout(function () {
         if (!document.documentElement.hasAttribute("data-i18n-ready")) {
@@ -634,6 +646,16 @@
           />
         </h1>
         <p class="subtitle" data-i18n="subtitle">Personal video game collection management system</p>
+        <div class="sponsor-button">
+          <iframe
+            src="https://github.com/sponsors/myhomegames/button"
+            title="Sponsor myhomegames"
+            height="32"
+            width="114"
+            style="border: 0; border-radius: 6px"
+            data-i18n-attr="title:sponsorButtonTitle"
+          ></iframe>
+        </div>
       </header>
 
       <main id="main-content">
