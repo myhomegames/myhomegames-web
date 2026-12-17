@@ -40,7 +40,8 @@ docs
 public
 
 # GitHub Actions / Pages workflows live on main only
-.github
+.github/*
+!.github/FUNDING.yml
 
 # Cursor (local only; never commit)
 .cursor
