@@ -116,10 +116,18 @@
         line-height: 1;
         color: #c5c9d6;
         padding: 0.1rem 0.15rem;
+        transform: scale(1);
+        transition:
+          color 0.12s ease,
+          transform 0.12s ease;
       }
 
       .star.is-on {
         color: #f5b301;
+      }
+
+      .star.is-preview {
+        transform: scale(1.12);
       }
 
       .star:focus-visible {
@@ -318,12 +326,13 @@
           return email;
         }
 
-        function paintStars(value) {
+        function paintStars(previewValue) {
+          var fill = previewValue != null ? previewValue : score;
           stars.forEach(function (star) {
             var n = Number(star.getAttribute("data-score"));
-            var on = n <= value;
-            star.classList.toggle("is-on", on);
-            star.setAttribute("aria-checked", n === value ? "true" : "false");
+            star.classList.toggle("is-on", n <= fill);
+            star.classList.toggle("is-preview", previewValue != null && n <= previewValue);
+            star.setAttribute("aria-checked", n === score ? "true" : "false");
           });
         }
 
@@ -332,13 +341,28 @@
           statusEl.className = "status" + (kind ? " is-" + kind : "");
         }
 
+        var starsBox = form.querySelector(".stars");
+
         stars.forEach(function (star) {
+          star.addEventListener("mouseenter", function () {
+            paintStars(Number(star.getAttribute("data-score")));
+          });
+          star.addEventListener("focus", function () {
+            paintStars(Number(star.getAttribute("data-score")));
+          });
           star.addEventListener("click", function () {
             rememberEmailOnClick();
             score = Number(star.getAttribute("data-score"));
             paintStars(score);
             setStatus("", "");
           });
+        });
+
+        starsBox.addEventListener("mouseleave", function () {
+          paintStars();
+        });
+        starsBox.addEventListener("focusout", function (event) {
+          if (!starsBox.contains(event.relatedTarget)) paintStars();
         });
 
         form.addEventListener("submit", function (event) {
@@ -376,7 +400,7 @@
             .then(function () {
               form.reset();
               score = 0;
-              paintStars(0);
+              paintStars();
               setStatus(t("feedbackSuccess", "Thank you. Your feedback was sent."), "ok");
             })
             .catch(function () {
