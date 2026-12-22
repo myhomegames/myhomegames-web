@@ -397,6 +397,13 @@
         background: #ea4aaa;
       }
 
+      .social-link__icon--feedback {
+        background: #f5b301;
+        color: #fff;
+        font-size: 1.15rem;
+        line-height: 1;
+      }
+
       .social-link__icon--youtube {
         background: #ff0000;
       }
@@ -601,7 +608,7 @@
       }
     </style>
 
-    <script src="home-i18n.js?v=20261217b"></script>
+    <script src="home-i18n.js?v=20261222a"></script>
     <script>
       setTimeout(function () {
         if (!document.documentElement.hasAttribute("data-i18n-ready")) {
@@ -947,6 +954,14 @@
               <span class="social-link__label" data-i18n="sponsorButtonTitle">Sponsor</span>
             </a>
             <a
+              href="feedback/"
+              class="social-link"
+              data-i18n-attr="aria-label:feedbackNav"
+            >
+              <span class="social-link__icon social-link__icon--feedback" aria-hidden="true">★</span>
+              <span class="social-link__label" data-i18n="feedbackNav">Feedback</span>
+            </a>
+            <a
               href="https://github.com/myhomegames/myhomegames-server"
               target="_blank"
               rel="noopener noreferrer"
@@ -1144,6 +1159,8 @@
         </p>
         <p style="margin-top: 0.75rem; opacity: 0.9">
           <a href="/privacy/" style="color: inherit" data-i18n="privacyPolicy">Privacy Policy</a>
+          ·
+          <a href="/feedback/" style="color: inherit" data-i18n="feedbackNav">Feedback</a>
         </p>
       </footer>
     </div>

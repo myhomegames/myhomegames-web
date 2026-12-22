@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Rate MyHomeGames with a 5-star score and an optional comment."
+    />
+    <title>Feedback — MyHomeGames</title>
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://myhomegames.vige.it/feedback/" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="%23FFD700" rx="4"/><text x="16" y="16" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="black" text-anchor="middle" dominant-baseline="middle">MY</text></svg>'
+    />
+    <script src="../home-i18n.js?v=20261222a"></script>
+    <script>
+      (function () {
+        try {
+          if (!window.MHG_HOME_I18N) return;
+          var lang = window.MHG_HOME_I18N.resolveLang();
+          window.__MHG_HOME_LANG = lang;
+          document.documentElement.lang =
+            { en: "en", it: "it", es: "es", de: "de", fr: "fr", pt: "pt", ja: "ja", zh: "zh-CN" }[
+              lang
+            ] || "en";
+        } catch (_) {}
+      })();
+    </script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      header {
+        text-align: center;
+        color: white;
+        padding: 2rem 0 1rem;
+      }
+
+      header h1 {
+        font-size: 2.1rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        margin-top: 0.5rem;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 1.25rem;
+        color: white;
+        text-decoration: underline;
+        opacity: 0.95;
+      }
+
+      .content {
+        background: white;
+        border-radius: 12px;
+        padding: 2.25rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .intro {
+        margin-bottom: 1.5rem;
+        color: #444;
+      }
+
+      .field {
+        margin-bottom: 1.35rem;
+      }
+
+      .field label,
+      .stars-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.55rem;
+      }
+
+      .stars {
+        display: flex;
+        gap: 0.35rem;
+      }
+
+      .star {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        font-size: 2.35rem;
+        line-height: 1;
+        color: #c5c9d6;
+        padding: 0.1rem 0.15rem;
+      }
+
+      .star.is-on {
+        color: #f5b301;
+      }
+
+      .star:focus-visible {
+        outline: 2px solid #667eea;
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        resize: vertical;
+        border: 1px solid #cfd4e4;
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        font: inherit;
+        color: inherit;
+      }
+
+      textarea:focus {
+        outline: 2px solid #667eea;
+        outline-offset: 1px;
+      }
+
+      .hp {
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+      }
+
+      .note {
+        font-size: 0.92rem;
+        color: #666;
+        margin-bottom: 1.2rem;
+      }
+
+      button.submit {
+        appearance: none;
+        border: 0;
+        border-radius: 10px;
+        background: #667eea;
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        padding: 0.75rem 1.25rem;
+        cursor: pointer;
+      }
+
+      button.submit:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      .status {
+        margin-top: 1rem;
+        min-height: 1.4em;
+      }
+
+      .status.is-error {
+        color: #b42318;
+      }
+
+      .status.is-ok {
+        color: #067647;
+      }
+
+      footer.page-footer {
+        text-align: center;
+        color: white;
+        opacity: 0.9;
+        padding-bottom: 2rem;
+        font-size: 0.95rem;
+      }
+
+      html:not([data-i18n-ready="1"]) body {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1 data-i18n="feedbackTitle">How do you like MyHomeGames?</h1>
+        <p>MyHomeGames</p>
+        <a class="back-link" href="/" data-i18n="privacyBack">← Back to MyHomeGames</a>
+      </header>
+
+      <div class="content">
+        <p class="intro" data-i18n="feedbackIntro">
+          Your rating helps us improve the catalog. The star score is required; the comment is
+          optional.
+        </p>
+
+        <form id="feedback-form" novalidate>
+          <div class="field">
+            <div class="stars-label" id="stars-label" data-i18n="feedbackStarsLabel">
+              Your rating
+            </div>
+            <div
+              class="stars"
+              role="radiogroup"
+              aria-labelledby="stars-label"
+              aria-required="true"
+            >
+              <button type="button" class="star" data-score="1" role="radio" aria-checked="false" aria-label="1 star" data-i18n-attr="aria-label:feedbackStar1">★</button>
+              <button type="button" class="star" data-score="2" role="radio" aria-checked="false" aria-label="2 stars" data-i18n-attr="aria-label:feedbackStar2">★</button>
+              <button type="button" class="star" data-score="3" role="radio" aria-checked="false" aria-label="3 stars" data-i18n-attr="aria-label:feedbackStar3">★</button>
+              <button type="button" class="star" data-score="4" role="radio" aria-checked="false" aria-label="4 stars" data-i18n-attr="aria-label:feedbackStar4">★</button>
+              <button type="button" class="star" data-score="5" role="radio" aria-checked="false" aria-label="5 stars" data-i18n-attr="aria-label:feedbackStar5">★</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="feedback-comment" data-i18n="feedbackCommentLabel"
+              >What you liked or would change (optional)</label
+            >
+            <textarea
+              id="feedback-comment"
+              name="descrizione"
+              maxlength="2000"
+              data-i18n-attr="placeholder:feedbackCommentPlaceholder"
+              placeholder="Write your impressions…"
+            ></textarea>
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="feedback-website">Website</label>
+            <input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p class="note" data-i18n="feedbackPrivacy">
+            If you opened this page from an email, we remember that address when you choose a
+            rating and store it with your feedback.
+          </p>
+
+          <button class="submit" type="submit" data-i18n="feedbackSubmit">Send feedback</button>
+          <p class="status" id="feedback-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <footer class="page-footer">
+        <p data-i18n="footerTagline">© 2026 MyHomeGames — Self-hosted game library catalog</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var EMAIL_KEY = "mhg_feedback_email";
+        var ENDPOINT = "https://myhomegames-server.vige.it/api/feedback";
+        var score = 0;
+        var form = document.getElementById("feedback-form");
+        var statusEl = document.getElementById("feedback-status");
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var stars = Array.prototype.slice.call(form.querySelectorAll(".star"));
+
+        function t(key, fallback) {
+          try {
+            if (window.MHG_HOME_I18N && window.MHG_HOME_I18N.t) {
+              return window.MHG_HOME_I18N.t(key) || fallback;
+            }
+          } catch (_) {}
+          return fallback;
+        }
+
+        function isEmail(value) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
+        }
+
+        function queryEmail() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var raw = String(params.get("email") || params.get("mail") || "").trim();
+            return isEmail(raw) ? raw : "";
+          } catch (_) {
+            return "";
+          }
+        }
+
+        function storedEmail() {
+          try {
+            var raw = String(window.localStorage.getItem(EMAIL_KEY) || "").trim();
+            return isEmail(raw) ? raw : "";
+          } catch (_) {
+            return "";
+          }
+        }
+
+        function rememberEmailOnClick() {
+          var email = queryEmail() || storedEmail();
+          if (!email) return "";
+          try {
+            window.localStorage.setItem(EMAIL_KEY, email);
+          } catch (_) {}
+          return email;
+        }
+
+        function paintStars(value) {
+          stars.forEach(function (star) {
+            var n = Number(star.getAttribute("data-score"));
+            var on = n <= value;
+            star.classList.toggle("is-on", on);
+            star.setAttribute("aria-checked", n === value ? "true" : "false");
+          });
+        }
+
+        function setStatus(message, kind) {
+          statusEl.textContent = message || "";
+          statusEl.className = "status" + (kind ? " is-" + kind : "");
+        }
+
+        stars.forEach(function (star) {
+          star.addEventListener("click", function () {
+            rememberEmailOnClick();
+            score = Number(star.getAttribute("data-score"));
+            paintStars(score);
+            setStatus("", "");
+          });
+        });
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          rememberEmailOnClick();
+          if (score < 1 || score > 5) {
+            setStatus(t("feedbackErrorRequired", "Choose a star rating from 1 to 5."), "error");
+            return;
+          }
+          var honeypot = String(form.website.value || "").trim();
+          if (honeypot) {
+            setStatus(t("feedbackSuccess", "Thank you. Your feedback was sent."), "ok");
+            return;
+          }
+          submitBtn.disabled = true;
+          setStatus(t("feedbackSending", "Sending…"), "");
+          fetch(ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mail: storedEmail() || queryEmail() || "",
+              punteggio: score,
+              descrizione: String(form.descrizione.value || "").trim(),
+            }),
+          })
+            .then(function (res) {
+              return res.json().catch(function () {
+                return {};
+              }).then(function (data) {
+                if (!res.ok || !data || data.ok !== true) {
+                  throw new Error("send_failed");
+                }
+              });
+            })
+            .then(function () {
+              form.reset();
+              score = 0;
+              paintStars(0);
+              setStatus(t("feedbackSuccess", "Thank you. Your feedback was sent."), "ok");
+            })
+            .catch(function () {
+              setStatus(
+                t("feedbackErrorSend", "Could not send your feedback. Please try again."),
+                "error"
+              );
+            })
+            .finally(function () {
+              submitBtn.disabled = false;
+            });
+        });
+
+        try {
+          if (window.MHG_HOME_I18N) {
+            window.MHG_HOME_I18N.apply(
+              window.__MHG_HOME_LANG || window.MHG_HOME_I18N.resolveLang()
+            );
+            if (window.MHG_HOME_I18N.t) {
+              document.title = window.MHG_HOME_I18N.t("feedbackNav") + " — MyHomeGames";
+              var desc = window.MHG_HOME_I18N.t("feedbackDescription");
+              var meta = document.querySelector('meta[name="description"]');
+              if (meta && desc) meta.setAttribute("content", desc);
+            }
+          } else {
+            document.documentElement.setAttribute("data-i18n-ready", "1");
+          }
+        } catch (_) {
+          document.documentElement.setAttribute("data-i18n-ready", "1");
+        }
+      })();
+    </script>
+  </body>
+</html>
