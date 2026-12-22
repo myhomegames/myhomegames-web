@@ -4,17 +4,18 @@
  * Same pattern as Guess the Note Hall of Fame:
  * 1. Create a project at https://script.google.com
  * 2. Paste this file and save
- * 3. Deploy → New deployment → Web app
+ * 3. Deploy → Manage deployments → edit the Web App → New version
  *    - Execute as: Me
  *    - Who has access: Anyone
  * 4. Copy the Web app URL (ends with /exec) into docs/feedback/index.html
  *    → FEEDBACK_API_URL
  *
- * Responses stay in a private Drive JSON file. Only this script can read/write it.
+ * Responses stay in a private Drive CSV file. Only this script can read/write it.
  * The browser talks to the Web App with JSONP GET because Apps Script has no CORS.
  */
 
-var FILE_NAME = "myhomegames-survey.json";
+var FILE_NAME = "myhomegames-survey.csv";
+var CSV_HEADER = ["mail", "punteggio", "descrizione", "at"];
 var MAX_DESCRIPTION = 2000;
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,29 +30,38 @@ function jsonResponse_(payload, e) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 
+function findFileByName_(name) {
+  var files = DriveApp.getFilesByName(name);
+  return files.hasNext() ? files.next() : null;
+}
+
+function csvEscape_(value) {
+  var text = String(value == null ? "" : value);
+  if (/[",\r\n]/.test(text)) {
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+function csvRow_(values) {
+  return values.map(csvEscape_).join(",");
+}
+
 function getOrCreateFile_() {
-  var files = DriveApp.getFilesByName(FILE_NAME);
-  if (files.hasNext()) {
-    return files.next();
-  }
-  return DriveApp.createFile(FILE_NAME, JSON.stringify({ responses: [] }), MimeType.PLAIN_TEXT);
+  var file = findFileByName_(FILE_NAME);
+  if (file) return file;
+  return DriveApp.createFile(FILE_NAME, csvRow_(CSV_HEADER) + "\n", MimeType.CSV);
 }
 
-function readData_() {
-  var text = getOrCreateFile_().getBlob().getDataAsString("UTF-8") || '{"responses":[]}';
-  try {
-    var data = JSON.parse(text);
-    if (!Array.isArray(data.responses)) {
-      data.responses = [];
-    }
-    return data;
-  } catch (error) {
-    return { responses: [] };
+function appendCsvRow_(values) {
+  var file = getOrCreateFile_();
+  var text = file.getBlob().getDataAsString("UTF-8") || "";
+  if (!text) {
+    text = csvRow_(CSV_HEADER) + "\n";
+  } else if (text.charAt(text.length - 1) !== "\n") {
+    text += "\n";
   }
-}
-
-function writeData_(data) {
-  getOrCreateFile_().setContent(JSON.stringify(data));
+  file.setContent(text + csvRow_(values) + "\n");
 }
 
 function submitFeedback_(params) {
@@ -69,14 +79,7 @@ function submitFeedback_(params) {
     return { ok: false, error: "descrizione_too_long" };
   }
 
-  var data = readData_();
-  data.responses.push({
-    mail: mail,
-    punteggio: punteggio,
-    descrizione: descrizione,
-    at: new Date().toISOString(),
-  });
-  writeData_(data);
+  appendCsvRow_([mail, punteggio, descrizione, new Date().toISOString()]);
   return { ok: true };
 }
 
