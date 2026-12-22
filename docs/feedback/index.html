@@ -15,7 +15,7 @@
       type="image/svg+xml"
       href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="%23FFD700" rx="4"/><text x="16" y="16" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="black" text-anchor="middle" dominant-baseline="middle">MY</text></svg>'
     />
-    <script src="../home-i18n.js?v=20261222a"></script>
+    <script src="../home-i18n.js?v=20261222b"></script>
     <script>
       (function () {
         try {
@@ -278,7 +278,11 @@
     <script>
       (function () {
         var EMAIL_KEY = "mhg_feedback_email";
-        var ENDPOINT = "https://myhomegames-server.vige.it/api/feedback";
+        // Apps Script Web App URL (ends with /exec), same JSONP pattern as Guess the Note.
+        var FEEDBACK_API_URL =
+          "https://script.google.com/macros/s/AKfycby45guIKDrSqrRVbr7BvzRtiVEC1AM6VdawHsYayCSLTpl3UCEZjvuZTo6ZwHSfjqia/exec";
+        var JSONP_TIMEOUT_MS = 15000;
+        var jsonpCounter = 0;
         var score = 0;
         var form = document.getElementById("feedback-form");
         var statusEl = document.getElementById("feedback-status");
@@ -341,6 +345,59 @@
           statusEl.className = "status" + (kind ? " is-" + kind : "");
         }
 
+        function fetchJsonp(url) {
+          return new Promise(function (resolve, reject) {
+            var callbackName = "mhgFeedbackCb" + Date.now() + jsonpCounter++;
+            var script = document.createElement("script");
+            var settled = false;
+
+            function finish(fn, value) {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timer);
+              try {
+                delete window[callbackName];
+              } catch (_) {
+                window[callbackName] = undefined;
+              }
+              script.remove();
+              fn(value);
+            }
+
+            var timer = window.setTimeout(function () {
+              finish(reject, new Error("timeout"));
+            }, JSONP_TIMEOUT_MS);
+
+            window[callbackName] = function (data) {
+              finish(resolve, data);
+            };
+
+            script.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + encodeURIComponent(callbackName);
+            script.async = true;
+            script.onerror = function () {
+              finish(reject, new Error("jsonp_failed"));
+            };
+            document.head.appendChild(script);
+          });
+        }
+
+        function submitFeedback(payload) {
+          if (!FEEDBACK_API_URL) {
+            return Promise.reject(new Error("missing_api_url"));
+          }
+          var url = new URL(FEEDBACK_API_URL);
+          url.searchParams.set("action", "submit");
+          url.searchParams.set("mail", payload.mail || "");
+          url.searchParams.set("punteggio", String(payload.punteggio));
+          url.searchParams.set("descrizione", payload.descrizione || "");
+          return fetchJsonp(url.toString()).then(function (data) {
+            if (!data || data.ok !== true) {
+              throw new Error("send_failed");
+            }
+            return data;
+          });
+        }
+
         var starsBox = form.querySelector(".stars");
 
         stars.forEach(function (star) {
@@ -379,24 +436,11 @@
           }
           submitBtn.disabled = true;
           setStatus(t("feedbackSending", "Sending…"), "");
-          fetch(ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              mail: storedEmail() || queryEmail() || "",
-              punteggio: score,
-              descrizione: String(form.descrizione.value || "").trim(),
-            }),
+          submitFeedback({
+            mail: storedEmail() || queryEmail() || "",
+            punteggio: score,
+            descrizione: String(form.descrizione.value || "").trim(),
           })
-            .then(function (res) {
-              return res.json().catch(function () {
-                return {};
-              }).then(function (data) {
-                if (!res.ok || !data || data.ok !== true) {
-                  throw new Error("send_failed");
-                }
-              });
-            })
             .then(function () {
               form.reset();
               score = 0;
