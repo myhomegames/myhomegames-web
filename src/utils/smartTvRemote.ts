@@ -7,6 +7,7 @@ import {
   stepOverflowingLibraryPagesStrip,
 } from "./libraryStripStep";
 import { ensureElementVisibleInScrollParents, nudgeScrollParentForDirection } from "./ensureVisibleInScrollParent";
+import { resolveCoverFocusInViewport } from "./tvCoverViewport";
 import { notifyStripNavSync } from "./horizontalStripNavState";
 import { playFixedFocalStepSound } from "./fixedFocalStepSound";
 import {
@@ -2662,7 +2663,10 @@ function scrollDetailPageToHero(): void {
   }
 }
 
-function focusElement(el: HTMLElement): void {
+function focusElement(
+  el: HTMLElement,
+  options?: { preserveScroll?: boolean },
+): void {
   // Clickable sheet rows are often <div>s without tabindex — make them programmatically focusable.
   // Prefer tabindex=0 for menu rows so collectFocusables keeps them (button:not([tabindex='-1'])).
   if (!el.hasAttribute("tabindex")) {
@@ -2691,6 +2695,9 @@ function focusElement(el: HTMLElement): void {
   } catch {
     el.focus();
   }
+  // Returning from A–Z must keep the letter jump; ensure-visible would scroll an
+  // overscan / previous cover into view and land on the wrong letter.
+  if (options?.preserveScroll) return;
   // D-pad uses preventScroll so page jump is controlled; still bring the target into
   // overflow parents (GOG vertical library list, plex/gog cover grids, sheets).
   ensureElementVisibleInScrollParents(el);
@@ -3119,11 +3126,10 @@ export function installSmartTvRemoteKeys(
     );
   };
 
-  const resolveCoverFocus = (): HTMLElement | null => {
-    if (lastCoverFocus?.isConnected && isVisible(lastCoverFocus)) {
-      return lastCoverFocus;
-    }
-    return collectCoverFocusables()[0] ?? null;
+  const resolveCoverFocus = (letter?: string | null): HTMLElement | null => {
+    const preferred =
+      lastCoverFocus?.isConnected && isVisible(lastCoverFocus) ? lastCoverFocus : null;
+    return resolveCoverFocusInViewport(collectCoverFocusables(), preferred, letter);
   };
 
   const resolveToolbarFocus = (): HTMLElement | null => {
@@ -3179,11 +3185,11 @@ export function installSmartTvRemoteKeys(
     return true;
   };
 
-  const focusCoversZone = () => {
-    const cover = resolveCoverFocus();
+  const focusCoversZone = (options?: { preserveScroll?: boolean; letter?: string | null }) => {
+    const cover = resolveCoverFocus(options?.letter);
     if (!cover) return false;
     zone = "chrome";
-    focusElement(cover);
+    focusElement(cover, options);
     rememberCoverFocus(cover);
     return true;
   };
@@ -4398,7 +4404,14 @@ export function installSmartTvRemoteKeys(
             return;
           }
           if (direction === "left") {
-            if (focusCoversZone()) return;
+            if (
+              focusCoversZone({
+                preserveScroll: true,
+                letter: (alphabetEl.textContent || "").trim(),
+              })
+            ) {
+              return;
+            }
             return;
           }
           if (direction === "right") return;
