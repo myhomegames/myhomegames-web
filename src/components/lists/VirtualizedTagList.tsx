@@ -84,6 +84,23 @@ const OVERSCAN_COUNT = 2;
 const DEFAULT_MIN_SIDE_GUTTER = 56;
 const LEFT_GUTTER_TRIM_WHEN_ALPHABET_NAV = 8;
 const RAIL_GUTTER_FLOOR_PX = 4;
+const TV_COVER_SCALE = 1.14;
+/** Outline + subpixel room so scale(1.14) is not clipped by the grid overflow. */
+const TV_COVER_SCALE_OUTLINE_PAD = 6;
+
+/**
+ * Tag covers are 2× game covers. On Smart TV, scale(1.14) grows past the
+ * default 20px cell pad, and `.virtualized-tags-grid { overflow-x: hidden }`
+ * then clips the first/last column. Widen the gap so the scaled tile stays
+ * inside its cell.
+ */
+function tvTagGridGap(baseGap: number, coverWidth: number): number {
+  if (typeof document === "undefined") return baseGap;
+  if (document.documentElement.getAttribute("data-mhg-tv") !== "1") return baseGap;
+  const overflowPx =
+    Math.ceil((coverWidth * (TV_COVER_SCALE - 1)) / 2) + TV_COVER_SCALE_OUTLINE_PAD;
+  return Math.max(baseGap, overflowPx * 2);
+}
 
 function readGridSpacing(): {
   gap: number;
@@ -131,7 +148,12 @@ export default function VirtualizedTagList({
   const [alphabetNavPresent, setAlphabetNavPresent] = useState(false);
   const [isScrollRestored, setIsScrollRestored] = useState(false);
   const [spacing, setSpacing] = useState(() => readGridSpacing());
-  const { gap: GAP, minLeftGutter: MIN_LEFT_GUTTER, minRightGutter: MIN_RIGHT_GUTTER } = spacing;
+  const {
+    gap: baseGap,
+    minLeftGutter: MIN_LEFT_GUTTER,
+    minRightGutter: MIN_RIGHT_GUTTER,
+  } = spacing;
+  const GAP = tvTagGridGap(baseGap, coverSize);
   const [firstCoverInset, setFirstCoverInset] = useState(() => readGridTopInsetPx(containerRef.current));
   const [lastCoverRaisePx, setLastCoverRaisePx] = useState(() =>
     readGridLastCoverRaisePx(containerRef.current),
@@ -648,6 +670,7 @@ export default function VirtualizedTagList({
         paddingLeft: `${leftGutter}px`,
         paddingRight: `${rightGutter}px`,
         boxSizing: "border-box",
+        ["--vgrid-gap-half" as string]: `${GAP / 2}px`,
       }}
     >
       <Grid
