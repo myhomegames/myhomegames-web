@@ -4177,6 +4177,7 @@ export function installSmartTvRemoteKeys(
       }
 
       // Plex / GOG: libraries menu ↔ list toolbar ↔ cover grid ↔ A–Z index.
+      // Right from A–Z, or from the cover grid when A–Z is absent, wraps to the libraries menu.
       // Toolbar (Tutto / sort / count) sits between header tabs and covers.
       if (isLibraryMenuCoverGridNavMode()) {
         const menuEl = libraryMenuFocusFrom(current);
@@ -4414,7 +4415,10 @@ export function installSmartTvRemoteKeys(
             }
             return;
           }
-          if (direction === "right") return;
+          if (direction === "right") {
+            if (focusLibraryMenu()) return;
+            return;
+          }
         }
 
         if (coverEl) {
@@ -4517,8 +4521,11 @@ export function installSmartTvRemoteKeys(
             focusElement(nextCover);
             return;
           }
-          // Right edge of the cover grid → A–Z navigator when present.
-          if (direction === "right" && focusAlphabetZone(coverEl)) return;
+          // Right edge of the cover grid → A–Z navigator when present, else libraries menu.
+          if (direction === "right") {
+            if (focusAlphabetZone(coverEl)) return;
+            if (focusLibraryMenu()) return;
+          }
           // Up leaves the grid toward toolbar / shell; Left stays in-grid
           // (or library menu when present) — never jump Left into the toolbar.
           if (direction === "up") {
@@ -4548,7 +4555,7 @@ export function installSmartTvRemoteKeys(
                 rememberCoverFocus(retry);
                 focusElement(retry);
               } else if (direction === "right") {
-                focusAlphabetZone(coverEl);
+                if (!focusAlphabetZone(coverEl)) focusLibraryMenu();
               } else if (direction === "up") {
                 focusToolbarOrMenu();
               } else if (direction === "left") {
