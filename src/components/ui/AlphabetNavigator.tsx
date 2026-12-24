@@ -22,6 +22,8 @@ export default function AlphabetNavigator({
   coverSize,
 }: AlphabetNavigatorProps) {
   const [needsScroll, setNeedsScroll] = useState(false);
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [confirmedLetter, setConfirmedLetter] = useState<string | null>(null);
 
   // Check if scrolling is needed
   useEffect(() => {
@@ -291,9 +293,28 @@ export default function AlphabetNavigator({
           return (
             <button
               key={letter}
-              onClick={() => scrollToLetter(letter)}
+              onClick={() => {
+                scrollToLetter(letter);
+                setSelectedLetter(letter);
+                setConfirmedLetter(letter);
+              }}
+              onFocus={() => {
+                setConfirmedLetter((current) =>
+                  current && current !== letter ? null : current,
+                );
+              }}
+              onBlur={() => {
+                setConfirmedLetter((current) => (current === letter ? null : current));
+              }}
               disabled={!hasGames}
-              className="alphabet-button"
+              className={[
+                "alphabet-button",
+                selectedLetter === letter ? "alphabet-button--selected" : "",
+                confirmedLetter === letter ? "alphabet-button--confirmed" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              aria-current={selectedLetter === letter ? "true" : undefined}
             >
               {letter}
             </button>
