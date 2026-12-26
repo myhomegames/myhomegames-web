@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Rate MyHomeGames with a 5-star score and an optional comment."
+      content="Rate MyHomeGames with a 5-star score and a required comment."
     />
     <title>Feedback — MyHomeGames</title>
     <meta name="robots" content="index, follow" />
@@ -15,7 +15,7 @@
       type="image/svg+xml"
       href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" fill="%23FFD700" rx="4"/><text x="16" y="16" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="black" text-anchor="middle" dominant-baseline="middle">MY</text></svg>'
     />
-    <script src="../home-i18n.js?v=20261222b"></script>
+    <script src="../home-i18n.js?v=20261226a"></script>
     <script>
       (function () {
         try {
@@ -219,8 +219,7 @@
 
       <div class="content">
         <p class="intro" data-i18n="feedbackIntro">
-          Your rating helps us improve the catalog. The star score is required; the comment is
-          optional.
+          Your rating helps us improve the catalog. The star score and the comment are required.
         </p>
 
         <form id="feedback-form" novalidate>
@@ -244,12 +243,14 @@
 
           <div class="field">
             <label for="feedback-comment" data-i18n="feedbackCommentLabel"
-              >What you liked or would change (optional)</label
+              >What you liked or would change</label
             >
             <textarea
               id="feedback-comment"
               name="descrizione"
               maxlength="2000"
+              required
+              aria-required="true"
               data-i18n-attr="placeholder:feedbackCommentPlaceholder"
               placeholder="Write your impressions…"
             ></textarea>
@@ -280,7 +281,7 @@
         var EMAIL_KEY = "mhg_feedback_email";
         // Apps Script Web App URL (ends with /exec), same JSONP pattern as Guess the Note.
         var FEEDBACK_API_URL =
-          "https://script.google.com/macros/s/AKfycbxOS_jWENZGiMI9w17mUDV9rTlb2MtDj5lGua0_cVs4gKyEXKJKoyoJv5tTmtGlz8c9/exec";
+          "https://script.google.com/macros/s/AKfycbwH4KJusXPzqtcLtPcACz1TvYcM6TsjQCzpVLw4G1IijIdna3rlow7nzYtq4yfnwPPr/exec";
         var JSONP_TIMEOUT_MS = 15000;
         var jsonpCounter = 0;
         var score = 0;
@@ -429,6 +430,12 @@
             setStatus(t("feedbackErrorRequired", "Choose a star rating from 1 to 5."), "error");
             return;
           }
+          var comment = String(form.descrizione.value || "").trim();
+          if (!comment) {
+            setStatus(t("feedbackErrorComment", "Write a comment before sending."), "error");
+            form.descrizione.focus();
+            return;
+          }
           var honeypot = String(form.website.value || "").trim();
           if (honeypot) {
             setStatus(t("feedbackSuccess", "Thank you. Your feedback was sent."), "ok");
@@ -439,7 +446,7 @@
           submitFeedback({
             mail: storedEmail() || queryEmail() || "",
             punteggio: score,
-            descrizione: String(form.descrizione.value || "").trim(),
+            descrizione: comment,
           })
             .then(function () {
               form.reset();

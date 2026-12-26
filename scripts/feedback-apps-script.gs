@@ -75,6 +75,9 @@ function submitFeedback_(params) {
   if (!isFinite(punteggio) || Math.floor(punteggio) !== punteggio || punteggio < 1 || punteggio > 5) {
     return { ok: false, error: "invalid_punteggio" };
   }
+  if (!descrizione) {
+    return { ok: false, error: "descrizione_required" };
+  }
   if (descrizione.length > MAX_DESCRIPTION) {
     return { ok: false, error: "descrizione_too_long" };
   }
